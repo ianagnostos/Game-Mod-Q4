@@ -7528,7 +7528,8 @@ idEntity* idGameLocal::HitScan(
 	idEntity*		additionalIgnore,
 	int				areas[ 2 ]
 	) {
-
+	
+	gameLocal.Printf("AM I IN? \n");
 	idVec3		dir;
 	idVec3		origin;
 	idVec3		fxOrigin;
@@ -7683,6 +7684,23 @@ idEntity* idGameLocal::HitScan(
 				actualHitEnt = ent;
 				ent = ent->GetTeamMaster( );
 			}
+
+
+			//yianni
+			gameLocal.Printf("Starting Spawning");
+			idEntity* ore;
+			idDict	args;
+
+			args.Set("origin", collisionPoint.ToString());
+			args.SetFloat("angle", collisionPoint.ToAngles()[YAW]);
+			args.Set("classname", "ammo_rocketlauncher_mp");
+
+			if (gameLocal.SpawnEntityDef(args, &ore))
+				gameLocal.Printf("Spawned");
+			else
+				gameLocal.Printf("Not Spawned");
+
+
 
 			if ( !gameLocal.isClient ) {
 

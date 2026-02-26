@@ -7742,6 +7742,7 @@ idEntity* idGameLocal::HitScan(
 		damageScale *= static_cast<idPlayer*>(owner)->PowerUpModifier(PMOD_PROJECTILE_DAMAGE);
 	}
 	
+	gameLocal.Printf("Outside Game_local Hitscan for loop");
 	// Run reflections
 	for ( reflect = hitscanDict.GetFloat( "reflect", "0" ); reflect >= 0; reflect-- ) {	
 		idVec3		start;
@@ -7767,6 +7768,8 @@ idEntity* idGameLocal::HitScan(
 			contents = MASK_SHOT_RENDERMODEL|CONTENTS_WATER|CONTENTS_PROJECTILE;
 		}
 		
+
+		gameLocal.Printf("Outside Game_local Hitscan while loop");
 		// Loop the traces to handle cases where something can be shot through
 		while ( 1 ) {				
 			// Trace to see if we hit any entities
@@ -7858,6 +7861,8 @@ idEntity* idGameLocal::HitScan(
 				actualHitEnt = ent;
 				ent = ent->GetTeamMaster( );
 			}
+
+
 
 			if ( !gameLocal.isClient ) {
 
@@ -7955,6 +7960,35 @@ idEntity* idGameLocal::HitScan(
 			tracer = false;
 		}
 
+
+
+
+
+
+
+		//yianni
+		gameLocal.Printf("Closer");
+		if (owner == gameLocal.GetLocalPlayer()) {
+			idEntity* ore;
+			idDict	args;
+			args.Set("origin", collisionPoint.ToString());
+			args.SetFloat("angle", collisionPoint.ToAngles()[YAW]);
+			args.Set("classname", "ammo_rocketlauncher_mp");
+
+			if (gameLocal.SpawnEntityDef(args, &ore))
+				gameLocal.Printf("Middle \n");
+			else
+				gameLocal.Printf("Nope \n");
+		}
+		else
+			gameLocal.Printf("wrong owner");
+
+
+
+
+
+
+
 		if ( !reflect ) {
 			//on initial trace only
 			if ( hitscanDict.GetBool( "doWhizz" ) ) {
@@ -7962,6 +7996,8 @@ idEntity* idGameLocal::HitScan(
 				CheckPlayerWhizzBy( origin, collisionPoint, ent, owner );
 			}
 		}
+
+
 
 		// Play a different effect when reflecting
 		if ( !reflect || ent->fl.takedamage ) {

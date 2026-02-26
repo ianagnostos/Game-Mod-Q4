@@ -2505,6 +2505,10 @@ rvWeapon::Attack
 void rvWeapon::Attack( bool altAttack, int num_attacks, float spread, float fuseOffset, float power ) {
 	idVec3 muzzleOrigin;
 	idMat3 muzzleAxis;
+
+	//yianni
+	idEntity* ore;
+	idDict	args;
 	
 	if ( !viewModel ) {
 		common->Warning( "NULL viewmodel %s\n", __FUNCTION__ );
@@ -2594,13 +2598,14 @@ void rvWeapon::Attack( bool altAttack, int num_attacks, float spread, float fuse
 		idDict& dict = altAttack ? attackAltDict : attackDict;
 		power *= owner->PowerUpModifier( PMOD_PROJECTILE_DAMAGE );
 		if ( altAttack ? wfl.attackAltHitscan : wfl.attackHitscan ) {
+			gameLocal.Printf("Begin Attack Hitscan \n");
 			Hitscan( dict, muzzleOrigin, muzzleAxis, num_attacks, spread, power );
+			gameLocal.Printf("End Attack Hitscan \n");
 		} else {
 			LaunchProjectiles( dict, muzzleOrigin, muzzleAxis, num_attacks, spread, fuseOffset, power );
 		}
 		//asalmon:  changed to keep stats even in single player 
 		statManager->WeaponFired( owner, weaponIndex, num_attacks );
-		
 	}
 }
 
@@ -2820,7 +2825,9 @@ void rvWeapon::Hitscan( const idDict& dict, const idVec3& muzzleOrigin, const id
 		}
 		dir.Normalize();
 
+		gameLocal.Printf(" Begin Weapons call to gameLocal hitscan \n");
 		gameLocal.HitScan( dict, muzzleOrigin, dir, fxOrigin, owner, false, 1.0f, NULL, areas );
+		gameLocal.Printf("End Weapons call to gameLocal hitscan \n");
 
 		if ( gameLocal.isServer ) {
 			msg.WriteDir( dir, 24 );
@@ -2943,6 +2950,7 @@ void rvWeapon::EjectBrass ( void ) {
 	idAngles angularVelocity = brassDict.GetAngles("angular_velocity").Random( brassDict.GetVector("angular_velocity_range"), gameLocal.random );
 	cent->GetPhysics()->SetAngularVelocity( angularVelocity.ToAngularVelocity() * cent->GetPhysics()->GetAxis() );
 }
+
 
 /*
 ================
@@ -3332,3 +3340,4 @@ void rvWeapon::GetDebugInfo ( debugInfoProc_t proc, void* userData ) {
 	idClass::GetDebugInfo ( proc, userData );
 	proc ( "rvWeapon", "state",	stateThread.GetState()?stateThread.GetState()->state->name : "<none>", userData );
 }
+

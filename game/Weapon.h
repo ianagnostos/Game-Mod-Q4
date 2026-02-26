@@ -149,7 +149,6 @@ public:
 	virtual void		PreSave						( void );
 	virtual void		PostSave					( void );
 
-
 	// Visual presentation
 	bool				BloodSplat					( float size );
 	void				MuzzleFlash					( void );
