@@ -433,9 +433,7 @@ stateResult_t rvWeaponBlaster::State_Fire ( const stateParms_t& parms ) {
 			} else {
 
 				//yianni
-				gameLocal.Printf("Begin Attack \n");
 				Attack ( false, 1, spread, 0, 1.0f );
-				gameLocal.Printf("End Attack \n");
 				PlayEffect ( "fx_normalflash", barrelJointView, false );
 				PlayAnim( ANIMCHANNEL_ALL, "fire", parms.blendFrames );
 			}

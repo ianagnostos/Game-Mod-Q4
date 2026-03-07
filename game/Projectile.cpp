@@ -637,6 +637,7 @@ bool idProjectile::Collide( const trace_t &collision, const idVec3 &velocity, bo
  	hitTeleporter = false;
 
 	if ( state == EXPLODED || state == FIZZLED ) {
+
 		return true;
 	}
 
@@ -1186,6 +1187,92 @@ void idProjectile::Explode( const trace_t *collision, const bool showExplodeFX, 
 	physicsObj.PutToRest();
 
 	state = EXPLODED;
+
+	//yianni
+
+	idEntity* ore;
+	idDict	args;
+	idPlayer* player = gameLocal.GetLocalPlayer();
+	int weaponIndex = player->GetCurrentWeapon();
+	float oreChance;
+	float mineRoll;
+	float oreRoll;
+
+	gameLocal.Printf("\nProjectile Weapon Index: %d", weaponIndex);
+
+	if (weaponIndex == 6) //rocket launcher
+		oreChance = 0.65f;
+	else if (weaponIndex == 3) //hyperblaster
+		oreChance = 0.45f;
+	else if (weaponIndex == 9) //DMG
+		oreChance = 0.9f;
+	else
+		oreChance = 0.0f;
+
+
+	if (weaponIndex == 6) {
+		for (int i = 0; i <= 4; i++) {
+			mineRoll = gameLocal.random.RandomFloat();
+			if (mineRoll < oreChance) {
+				//so ammon boxes dont spawn on top of each other 
+				idVec3 offset;
+				offset.x = (gameLocal.random.RandomFloat() - 0.5f) * 40.0f;
+				offset.y = (gameLocal.random.RandomFloat() - 0.5f) * 40.0f;
+				offset.z = 0;
+
+				idVec3 oreSpawnPos = endpos + offset;
+
+				args.Set("origin", oreSpawnPos.ToString());
+				args.SetFloat("angle", endpos.ToAngles()[YAW]);
+
+				if (oreRoll < 0.431f)
+					args.Set("classname", "ammo_machinegun_mp"); //gold
+				else if (oreRoll < 0.661f)
+					args.Set("classname", "ammo_grenadelauncher_mp"); //jade
+				else if (oreRoll < 0.833f)
+					args.Set("classname", "ammo_hyperblaster_mp"); //sapphire
+				else if (oreRoll < 0.934f)
+					args.Set("classname", "ammo_rocketlauncher_mp"); //ruby
+				else if (oreRoll < 0.9775f)
+					args.Set("classname", "ammo_lightninggun_mp"); //diamond
+				else
+					args.Set("classname", "ammo_railgun_mp"); //uranium
+
+				gameLocal.SpawnEntityDef(args, &ore);
+				gameLocal.Printf("\nMineRoll: %.2f, OreRoll: %.2f\n", mineRoll, oreRoll);
+				oreRoll = gameLocal.random.RandomFloat();
+			}
+		}
+	}
+
+	mineRoll = gameLocal.random.RandomFloat();
+
+	if (mineRoll < oreChance) {
+		args.Set("origin", endpos.ToString());
+		args.SetFloat("angle", endpos.ToAngles()[YAW]);
+
+		oreRoll = gameLocal.random.RandomFloat();
+		
+		if (weaponIndex == 3) {
+			if (oreRoll < 0.435f)
+				args.Set("classname", "ammo_nailgun_mp"); //iron
+			else if (oreRoll < 0.7f)
+				args.Set("classname", "ammo_machinegun_mp"); //gold
+			else if (oreRoll < 0.835f)
+				args.Set("classname", "ammo_grenadelauncher_mp"); //jade
+			else if (oreRoll < 0.94f)
+				args.Set("classname", "ammo_hyperblaster_mp"); //sapphire
+			else
+				args.Set("classname", "ammo_rocketlauncher_mp"); //ruby
+
+			gameLocal.SpawnEntityDef(args, &ore);
+			gameLocal.Printf("\nMineRoll: %.2f, OreRoll: %.2f\n", mineRoll, oreRoll);
+		}
+		
+	}
+
+
+
 
 	if ( gameLocal.isClient ) {
 		return;

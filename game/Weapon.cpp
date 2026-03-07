@@ -2598,9 +2598,7 @@ void rvWeapon::Attack( bool altAttack, int num_attacks, float spread, float fuse
 		idDict& dict = altAttack ? attackAltDict : attackDict;
 		power *= owner->PowerUpModifier( PMOD_PROJECTILE_DAMAGE );
 		if ( altAttack ? wfl.attackAltHitscan : wfl.attackHitscan ) {
-			gameLocal.Printf("Begin Attack Hitscan \n");
 			Hitscan( dict, muzzleOrigin, muzzleAxis, num_attacks, spread, power );
-			gameLocal.Printf("End Attack Hitscan \n");
 		} else {
 			LaunchProjectiles( dict, muzzleOrigin, muzzleAxis, num_attacks, spread, fuseOffset, power );
 		}
@@ -2825,9 +2823,7 @@ void rvWeapon::Hitscan( const idDict& dict, const idVec3& muzzleOrigin, const id
 		}
 		dir.Normalize();
 
-		gameLocal.Printf(" Begin Weapons call to gameLocal hitscan \n");
-		gameLocal.HitScan( dict, muzzleOrigin, dir, fxOrigin, owner, false, 1.0f, NULL, areas );
-		gameLocal.Printf("End Weapons call to gameLocal hitscan \n");
+		gameLocal.HitScan(dict, muzzleOrigin, dir, fxOrigin, owner, false, 1.0f, NULL, areas);
 
 		if ( gameLocal.isServer ) {
 			msg.WriteDir( dir, 24 );
