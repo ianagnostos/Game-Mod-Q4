@@ -617,6 +617,8 @@ public:
 	idPlayer *		FragLeader( void );
 	bool			TimeLimitHit( void );
 	int				GetCurrentMenu( void ) { return currentMenu; }
+	//yiani
+	int				SetNextMenu(int menu) { nextMenu = menu; }
 
 	void			SetFlagEntity( idEntity* ent, int team );
 	idEntity*		GetFlagEntity( int team );

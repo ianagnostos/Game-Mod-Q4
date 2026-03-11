@@ -7193,16 +7193,16 @@ void idPlayer::UpdateFocus( void ) {
 			}
 
 			// clamp the mouse to the corner
-			const char*	command;
-			sysEvent_t	ev;
- 			ev = sys->GenerateMouseMoveEvent( -2000, -2000 );
-			command = ui->HandleEvent( &ev, gameLocal.time );
-  			HandleGuiCommands( ent, command );
+			//const char*	command;
+			//sysEvent_t	ev;
+ 			//ev = sys->GenerateMouseMoveEvent( -2000, -2000 );
+			//command = ui->HandleEvent( &ev, gameLocal.time );
+  			//HandleGuiCommands( ent, command );
 
 			// move to an absolute position
- 			ev = sys->GenerateMouseMoveEvent( pt.x * SCREEN_WIDTH, pt.y * SCREEN_HEIGHT );
-			command = ui->HandleEvent( &ev, gameLocal.time );
- 			HandleGuiCommands( ent, command );
+ 			//ev = sys->GenerateMouseMoveEvent( pt.x * SCREEN_WIDTH, pt.y * SCREEN_HEIGHT );
+			//command = ui->HandleEvent( &ev, gameLocal.time );
+ 			//HandleGuiCommands( ent, command );
 			
 #ifdef _XENON
 			int usepad = 0;

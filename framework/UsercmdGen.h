@@ -78,6 +78,7 @@ const int IMPULSE_50			= 50;			// activate flashlight
 const int IMPULSE_51			= 51;			// switch to last weapon
 // ddynerman: mp stats
 const int IMPULSE_52			= 52;			// mp statistics
+const int IMPULSE_66 = 66;						// open menu
 // RAVEN END
 
 

@@ -215,6 +215,19 @@ public:
 	int						ammoIndices[ MAX_WEAPONS ];
 	int						startingAmmo[ MAX_WEAPONS ];
 
+
+	//yianni
+	int						money = 0;
+	int						copperCount = 0;
+	int						ironCount = 0;
+	int						goldCount = 0;
+	int						jadeCount = 0;
+	int						sapphireCount = 0;
+	int						rubyCount = 0;
+	int						diamondCount = 0;
+	int						uraniumCount = 0;
+	int						darkmatterCount = 0;
+
  	int						lastGiveTime;
  	
 	idList<idDict *>		items;
@@ -619,6 +632,14 @@ public:
 	bool					CanBuy( void );
 	int						CanSelectWeapon				( const char* weaponName );
 	int						GetItemCost(const char* itemName);
+
+	//yianni
+	void ToggleBuyMenu(void);
+	void UpdateBuyMenuStatus(void);
+	bool buymenuOpen = false;
+	idUserInterface* buyMenu;
+
+
 // RITUAL END
 	void					PerformImpulse( int impulse );
 	void					Spectate( bool spectate, bool force = false );

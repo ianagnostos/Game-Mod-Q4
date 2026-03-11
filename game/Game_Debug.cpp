@@ -88,7 +88,7 @@ void rvGameDebug::BeginFrame ( void ) {
 
 		// If the debug hud hasnt been loaded yet then load it now
 		if ( !hud[hudIndex] ) {
-			hud[hudIndex] = uiManager->FindGui( va("guis/debug/hud%d.gui",hudIndex), true, true, true );
+			hud[hudIndex] = uiManager->FindGui( va("guis/mybuymenu",hudIndex), true, true, true );
 			
 			// If the hud wasnt found auto-generate one
 			if ( !hud[hudIndex] ) {
@@ -136,7 +136,9 @@ void rvGameDebug::BeginFrame ( void ) {
 	// General map information	
 	SetString ( "mapname", gameLocal.GetMapName ( ) );
 	SetString ( "version", cvarSystem->GetCVarString ( "si_version" ) );
-	if ( gameLocal.GetLocalPlayer() ) {
+
+	idPlayer* player = gameLocal.GetLocalPlayer();
+	if ( player) {
 		SetString ( "viewpos", gameLocal.GetLocalPlayer()->GetPhysics()->GetOrigin().ToString() );
 	}
 }

@@ -857,6 +857,27 @@ public:
 	bool					IsTeamGameType( void ) { return ( gameType == GAME_TDM || gameType == GAME_CTF || gameType == GAME_ARENA_CTF || gameType == GAME_DEADZONE ); }
 	bool					IsTeamPowerups( void );
 
+	//yianni
+	void sellOres(void);
+	void buyShotgun(void);
+	void buyHyper(void);
+	void buyRocket(void);
+	void buyRail(void);
+
+
+	// RITUAL BEGIN
+// squirrel: Mode-agnostic buymenus
+	bool			isBuyingAllowedRightNow;
+	idUserInterface* buyMenu;				// buy menu
+	int				nextMenu;
+
+	void			SetupBuyMenuItems(); 
+	void			OpenLocalBuyMenu(void);
+	void			RedrawLocalBuyMenu(void);
+	void			GiveCashToTeam(int team, float cashAmount);
+	bool			IsBuyingAllowedInTheCurrentGameMode(void);
+	bool			IsBuyingAllowedRightNow(void);
+
 	// twhitaker: needed this for difficulty settings
 	float					GetDifficultyModifier( void ) { const static float difficulty[] = { -0.3f, 0.0f, 0.4f, 0.8f }; return difficulty[ idMath::ClampInt( 0, 3, g_skill.GetInteger() ) ]; }
 

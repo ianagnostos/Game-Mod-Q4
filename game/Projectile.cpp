@@ -1225,6 +1225,8 @@ void idProjectile::Explode( const trace_t *collision, const bool showExplodeFX, 
 				args.Set("origin", oreSpawnPos.ToString());
 				args.SetFloat("angle", endpos.ToAngles()[YAW]);
 
+				oreRoll = gameLocal.random.RandomFloat(); 
+
 				if (oreRoll < 0.431f)
 					args.Set("classname", "ammo_machinegun_mp"); //gold
 				else if (oreRoll < 0.661f)
@@ -1240,7 +1242,6 @@ void idProjectile::Explode( const trace_t *collision, const bool showExplodeFX, 
 
 				gameLocal.SpawnEntityDef(args, &ore);
 				gameLocal.Printf("\nMineRoll: %.2f, OreRoll: %.2f\n", mineRoll, oreRoll);
-				oreRoll = gameLocal.random.RandomFloat();
 			}
 		}
 	}

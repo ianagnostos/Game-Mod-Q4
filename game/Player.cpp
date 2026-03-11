@@ -468,6 +468,18 @@ void idInventory::Save( idSaveGame *savefile ) const {
 */
 	savefile->WriteInt( secretAreasDiscovered );
 
+	//yianni
+	savefile->WriteInt(copperCount);
+	savefile->WriteInt(ironCount);
+	savefile->WriteInt(goldCount);
+	savefile->WriteInt(jadeCount);
+	savefile->WriteInt(sapphireCount);
+	savefile->WriteInt(rubyCount);
+	savefile->WriteInt(diamondCount);
+	savefile->WriteInt(uraniumCount);
+	savefile->WriteInt(darkmatterCount);
+	savefile->WriteInt(money);
+
 	savefile->WriteSyncId();
 }
 
@@ -558,6 +570,18 @@ void idInventory::Restore( idRestoreGame *savefile ) {
 	}
 */
 	savefile->ReadInt( secretAreasDiscovered );
+
+	//yianni
+	savefile->ReadInt(copperCount);
+	savefile->ReadInt(ironCount);
+	savefile->ReadInt(goldCount);
+	savefile->ReadInt(jadeCount);
+	savefile->ReadInt(sapphireCount);
+	savefile->ReadInt(rubyCount);
+	savefile->ReadInt(diamondCount);
+	savefile->ReadInt(uraniumCount);
+	savefile->ReadInt(darkmatterCount);
+	savefile->ReadInt(money);
 
 	savefile->ReadSyncId( "idInventory::Restore" );
 }
@@ -3671,6 +3695,59 @@ void idPlayer::DrawHUD( idUserInterface *_hud ) {
 		}
 		return;
 	}
+
+	//yianni
+	if (buymenuOpen)
+	{
+		RouteGuiMouse(hud); 
+		if ((oldButtons ^ usercmd.buttons) & BUTTON_ATTACK) {
+			sysEvent_t ev;
+			const char* command = NULL;
+			bool updateVisuals = false;
+			ev = sys->GenerateMouseButtonEvent(1, (usercmd.buttons & BUTTON_ATTACK) != 0);
+			command = hud->HandleEvent(&ev, gameLocal.time, &updateVisuals);
+		}
+	
+		cursor->HandleNamedEvent("showCrossUsable");
+		cursor->Redraw(gameLocal.time);
+
+		if (hud->GetStateInt("selling") == 1)
+		{
+			gameLocal.Printf("\n please \n");
+			gameLocal.sellOres();
+			hud->SetStateInt("selling", 0);
+			hud->StateChanged(gameLocal.time);
+		}
+
+		if (hud->GetStateInt("buyShotgun") == 1)
+		{
+			gameLocal.buyShotgun();
+			hud->SetStateInt("buyShotgun", 2);
+			hud->StateChanged(gameLocal.time);
+		}
+
+		if (hud->GetStateInt("buyHyperBlaster") == 1)
+		{
+			gameLocal.buyHyper();
+			hud->SetStateInt("buyHyperBlaster", 2);
+			hud->StateChanged(gameLocal.time);
+		}
+
+		if (hud->GetStateInt("buyRocketLauncher") == 1)
+		{
+			gameLocal.buyRocket();
+			hud->SetStateInt("buyRocketLauncher", 2);
+			hud->StateChanged(gameLocal.time);
+		}
+
+		if (hud->GetStateInt("buyRailgun") == 1)
+		{
+			gameLocal.buyRail();
+			hud->SetStateInt("buyRailgun", 2);
+			hud->StateChanged(gameLocal.time);
+		}
+
+	}
 	
 	// Let the vehicle draw the hud instead
 	if ( vehicleController.IsDriving( ) ) {
@@ -5157,6 +5234,19 @@ bool idPlayer::GiveInventoryItem( idDict *item ) {
 		const char *itemName = common->GetLocalizedString( item->GetString( "inv_name" ) );
 		hud->SetStateString ( "itemtext", itemName );
 		hud->SetStateString ( "itemicon", item->GetString( "inv_icon" ) );
+
+		//yianni
+		hud->SetStateString("money", va("%i", inventory.money));
+		hud->SetStateString("copperCount", va("%i", inventory.copperCount)); 
+		hud->SetStateString("ironCount", va("%i", inventory.ironCount)); 
+		hud->SetStateString("goldCount", va("%i", inventory.goldCount)); 
+		hud->SetStateString("jadeCount", va("%i", inventory.jadeCount)); 
+		hud->SetStateString("sapphireCount", va("%i", inventory.sapphireCount)); 
+		hud->SetStateString("rubyCount", va("%i", inventory.rubyCount)); 
+		hud->SetStateString("diamondCount", va("%i", inventory.diamondCount)); 
+		hud->SetStateString("uraniumCount", va("%i", inventory.uraniumCount)); 
+		hud->SetStateString("darkmatterCount", va("%i", inventory.darkmatterCount)); 
+
 		hud->HandleNamedEvent ( "itemPickup" );
 	}
 	
@@ -7208,6 +7298,7 @@ void idPlayer::UpdateFocus( void ) {
 					}
 				}
 
+				//yianni
 				ui->SetStateString( "player_health", va("%i", health ) );
 				ui->SetStateString( "player_armor", va( "%i%%", inventory.armor ) );
 
@@ -7218,17 +7309,18 @@ void idPlayer::UpdateFocus( void ) {
 				}
 			}
 
+			//why
 			// clamp the mouse to the corner
-			const char*	command;
-			sysEvent_t	ev;
- 			ev = sys->GenerateMouseMoveEvent( -2000, -2000 );
-			command = ui->HandleEvent( &ev, gameLocal.time );
-  			HandleGuiCommands( ent, command );
+			//const char*	command;
+			//sysEvent_t	ev;
+ 			//ev = sys->GenerateMouseMoveEvent( -2000, -2000 );
+			//command = ui->HandleEvent( &ev, gameLocal.time );
+  			//HandleGuiCommands( ent, command );
 
 			// move to an absolute position
- 			ev = sys->GenerateMouseMoveEvent( pt.x * SCREEN_WIDTH, pt.y * SCREEN_HEIGHT );
-			command = ui->HandleEvent( &ev, gameLocal.time );
- 			HandleGuiCommands( ent, command );
+ 			//ev = sys->GenerateMouseMoveEvent( pt.x * SCREEN_WIDTH, pt.y * SCREEN_HEIGHT );
+			//command = ui->HandleEvent( &ev, gameLocal.time );
+ 			//HandleGuiCommands( ent, command );
 			
 #ifdef _XENON
 			int usepad = 0;
@@ -8407,10 +8499,6 @@ bool idPlayer::AttemptToBuyItem( const char* itemName )
 }
 
 bool idPlayer::CanBuy( void ) {
-	bool ret = gameLocal.mpGame.IsBuyingAllowedRightNow();
-	if ( !ret ) {
-		return false;
-	}
 	return !spectating;
 }
 
@@ -9166,6 +9254,22 @@ void idPlayer::UpdateHud( void ) {
 	if ( entityNumber != gameLocal.localClientNum ) {
 		return;
 	}
+	hud->SetStateInt("selling", 0);
+	hud->SetStateInt("buyShotgun", 0);
+	hud->SetStateInt("buyHyperBlaster", 0);
+	hud->SetStateInt("buyRocketLauncher", 0);
+	hud->SetStateInt("buyRailgun", 0);
+
+	hud->SetStateInt("money", inventory.money);
+	hud->SetStateInt("copperCount", inventory.copperCount); 
+	hud->SetStateInt("ironCount", inventory.ironCount);
+	hud->SetStateInt("goldCount", inventory.goldCount);
+	hud->SetStateInt("jadeCount", inventory.jadeCount);
+	hud->SetStateInt("sapphireCount", inventory.sapphireCount);
+	hud->SetStateInt("rubyCount", inventory.rubyCount);
+	hud->SetStateInt("diamondCount", inventory.diamondCount);
+	hud->SetStateInt("uraniumCount", inventory.uraniumCount);
+	hud->SetStateInt("darkmatterCount", inventory.darkmatterCount);
 
 	// FIXME: this is here for level ammo balancing to see pct of hits 
 	hud->SetStateInt( "g_showProjectilePct", g_showProjectilePct.GetInteger() );
@@ -14075,6 +14179,117 @@ int idPlayer::CanSelectWeapon(const char* weaponName)
 	}
 
 	return weaponNum;
+}
+
+
+void idPlayer::ToggleBuyMenu()
+{
+	if (!buymenuOpen) {
+		hud = uiManager->FindGui("guis/mybuymenu.gui", true, false, false);
+		if (hud) {
+
+			//copied from gameDebug
+			idEntityPtr<idEntity>		focusEntity;
+			idPlayer* player;
+			idVec3		start;
+			idVec3		end;
+			trace_t		tr;
+
+			player = gameLocal.GetLocalPlayer();
+			start = player->GetEyePosition();
+			end = start + player->viewAngles.ToForward() * 4096.0f;
+
+			gameLocal.TracePoint(player, tr, start, end, MASK_SHOT_BOUNDINGBOX, player);
+			if (tr.fraction < 1.0 && tr.c.entityNum != ENTITYNUM_WORLD) {
+				focusEntity = static_cast<idEntity*>(gameLocal.entities[tr.c.entityNum]);
+			}
+			else {
+				focusEntity = NULL;
+			}
+
+
+			// Automatically add some basic entity information
+			if (focusEntity) {
+				hud->SetStateInt("entityNumber", focusEntity->entityNumber);
+				hud->SetStateInt("entityHealth", focusEntity->health);
+				hud->SetStateString("entityName", focusEntity->name);
+				hud->SetStateString("entityClass", focusEntity->GetClassname());
+			}
+
+			// General map information	 
+			hud->SetStateString("mapname", gameLocal.GetMapName());
+			hud->SetStateString("version", cvarSystem->GetCVarString("si_version"));
+
+			if (player) {
+				hud->SetStateString("viewpos", gameLocal.GetLocalPlayer()->GetPhysics()->GetOrigin().ToString());
+			}
+
+			hud->SetStateInt("money", inventory.money);
+			hud->SetStateInt("selling", 0);
+			hud->SetStateInt("buyShotgun", 0);
+			hud->SetStateInt("buyHyperBlaster", 0);
+			hud->SetStateInt("buyRocketLauncher", 0);
+			hud->SetStateInt("buyRailgun", 0);
+			//sets up buymenu
+			if (inventory.money >= 2500)
+				hud->SetStateInt("buyStatus_shotgun", 1);
+			else
+				hud->SetStateInt("buyStatus_shotgun", 0);
+
+			if (inventory.money >= 15000)
+				hud->SetStateInt("buyStatus_hyperblaster", 1);
+			else
+				hud->SetStateInt("buyStatus_hyperblaster", 0);
+
+			if (inventory.money >= 90000)
+				hud->SetStateInt("buyStatus_rocketLauncher", 1);
+			else
+				hud->SetStateInt("buyStatus_rocketLauncher", 0);
+
+			if (inventory.money >= 750000)
+				hud->SetStateInt("buyStatus_railgun", 1);
+			else
+				hud->SetStateInt("buyStatus_railgun", 0);
+
+			hud->StateChanged(gameLocal.time);
+			hud->Redraw(gameLocal.time);
+			hud->Activate(true, gameLocal.time);
+			SetFocus(FOCUS_GUI, 9999999, focusEntity, hud);
+			buymenuOpen = true;
+		}
+	}
+	else {
+		buymenuOpen = false;
+		hud = uiManager->FindGui("guis/hud.gui", true, false, false);
+		if (hud) {
+			SetFocus(FOCUS_NONE, 0, NULL, NULL);
+			buymenuOpen = false;
+		}
+	}
+}
+
+void idPlayer::UpdateBuyMenuStatus() 
+{
+	//sets up buymenu
+	if (inventory.money >= 2500)
+		hud->SetStateInt("buyStatus_shotgun", 1);
+	else
+		hud->SetStateInt("buyStatus_shotgun", 0);
+
+	if (inventory.money >= 15000)
+		hud->SetStateInt("buyStatus_hyperblaster", 1);
+	else
+		hud->SetStateInt("buyStatus_hyperblaster", 0);
+
+	if (inventory.money >= 90000)
+		hud->SetStateInt("buyStatus_rocketLauncher", 1);
+	else
+		hud->SetStateInt("buyStatus_rocketLauncher", 0);
+
+	if (inventory.money >= 750000)
+		hud->SetStateInt("buyStatus_railgun", 1);
+	else
+		hud->SetStateInt("buyStatus_railgun", 0);
 }
 
 // RITUAL END

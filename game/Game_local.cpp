@@ -1616,7 +1616,7 @@ void idGameLocal::MapRestart( int instance ) {
 
 		SetGameType();
 
-		mpGame.isBuyingAllowedRightNow = false;
+		mpGame.isBuyingAllowedRightNow = true;
 
 		if ( i != newInfo.GetNumKeyVals() ) {
 			gameLocal.sessionCommand = "nextMap";
@@ -3515,6 +3515,7 @@ TIME_THIS_SCOPE("idGameLocal::RunFrame - gameDebug.BeginFrame()");
 			if ( view ) {
 				gameRenderWorld->SetRenderView( view );
 			}
+
 		}
 
 		// If modview is running then let it think
@@ -7720,6 +7721,7 @@ idEntity* idGameLocal::HitScan(
 							offset.z = 0;
 
 							idVec3 oreSpawnPos = collisionPoint + offset;
+							oreRoll = gameLocal.random.RandomFloat();
 
 							args.Set("origin", oreSpawnPos.ToString());
 							args.SetFloat("angle", collisionPoint.ToAngles()[YAW]);
@@ -7739,7 +7741,6 @@ idEntity* idGameLocal::HitScan(
 
 							gameLocal.SpawnEntityDef(args, &ore);
 							gameLocal.Printf("\nMineRoll: %.2f, OreRoll: %.2f\n", mineRoll, oreRoll);
-							oreRoll = gameLocal.random.RandomFloat();
 						}
 					}
 				}
@@ -8605,3 +8606,198 @@ void operator delete[]( void *p ) {
 #endif	// #else #ifdef ID_DEBUG_MEMORY
 #endif	// #if defined(ID_REDIRECT_NEWDELETE) || defined(_RV_MEM_SYS_SUPPORT)
 // RAVEN END
+
+//yianni
+void idGameLocal::SetupBuyMenuItems()
+{
+	idPlayer* player = gameLocal.GetLocalPlayer();
+	if (!player)
+		return;
+
+	buyMenu->SetStateInt("buyStatus_shotgun", player->ItemBuyStatus("weapon_shotgun"));
+	buyMenu->SetStateInt("buyStatus_hyperblaster", player->ItemBuyStatus("weapon_hyperblaster"));
+	buyMenu->SetStateInt("buyStatus_grenadelauncher", player->ItemBuyStatus("weapon_grenadelauncher"));
+	buyMenu->SetStateInt("buyStatus_nailgun", player->ItemBuyStatus("weapon_nailgun"));
+	buyMenu->SetStateInt("buyStatus_rocketlauncher", player->ItemBuyStatus("weapon_rocketlauncher"));
+	buyMenu->SetStateInt("buyStatus_railgun", player->ItemBuyStatus("weapon_railgun"));
+	buyMenu->SetStateInt("buyStatus_lightninggun", player->ItemBuyStatus("weapon_lightninggun"));
+	//	buyMenu->SetStateInt( "buyStatus_dmg", player->ItemBuyStatus( "weapon_dmg" ) );
+	buyMenu->SetStateInt("buyStatus_napalmgun", player->ItemBuyStatus("weapon_napalmgun"));
+
+	buyMenu->SetStateInt("buyStatus_lightarmor", player->ItemBuyStatus("item_armor_small"));
+	buyMenu->SetStateInt("buyStatus_heavyarmor", player->ItemBuyStatus("item_armor_large"));
+	buyMenu->SetStateInt("buyStatus_ammorefill", player->ItemBuyStatus("ammorefill"));
+
+	buyMenu->SetStateInt("buyStatus_special0", player->ItemBuyStatus("ammo_regen"));
+	buyMenu->SetStateInt("buyStatus_special1", player->ItemBuyStatus("health_regen"));
+	buyMenu->SetStateInt("buyStatus_special2", player->ItemBuyStatus("damage_boost"));
+
+	buyMenu->SetStateInt("playerTeam", player->team);
+
+	if (player->weapon)
+		buyMenu->SetStateString("ammoIcon", player->weapon->spawnArgs.GetString("inv_icon"));
+
+	buyMenu->SetStateInt("player_weapon", player->GetCurrentWeapon());
+}
+
+// RITUAL BEGIN
+// squirrel: Mode-agnostic buymenus
+/*
+================
+idMultiplayerGame::OpenLocalBuyMenu
+================
+*/
+void idGameLocal::OpenLocalBuyMenu(void)
+{
+	//Buy menu work in progress
+	if ( gameLocal.mpGame.GetCurrentMenu() == 4 )
+	{	
+		return;
+	}
+
+	gameLocal.sessionCommand = "game_startmenu";
+	gameLocal.nextMenu = 4;
+}
+
+/*
+================
+idMultiplayerGame::RedrawLocalBuyMenu
+================
+*/
+void idGameLocal::RedrawLocalBuyMenu(void)
+{
+	if (!buyMenu)
+		return;
+
+	SetupBuyMenuItems();
+	buyMenu->HandleNamedEvent("update_buymenu");
+}
+
+
+/*
+================
+idMultiplayerGame::GiveCashToTeam
+================
+*/
+void idGameLocal::GiveCashToTeam(int team, float cashAmount)
+{
+	for (int i = 0; i < gameLocal.numClients; i++)
+	{
+		idEntity* ent = gameLocal.entities[i];
+		if (ent && ent->IsType(idPlayer::GetClassType()))
+		{
+			idPlayer* entPlayer = static_cast<idPlayer*>(ent);
+			if (entPlayer->team == team)
+			{
+				entPlayer->GiveCash(cashAmount);
+			}
+		}
+	}
+
+}
+
+
+/*
+================
+idMultiplayerGame::IsBuyingAllowedInTheCurrentGameMode
+================
+*/
+bool idGameLocal::IsBuyingAllowedInTheCurrentGameMode(void) {
+	if (!gameLocal.isMultiplayer) {
+		return true;
+	}
+
+	return false;
+}
+
+
+/*
+================
+idMultiplayerGame::IsBuyingAllowedRightNow
+================
+*/
+bool idGameLocal::IsBuyingAllowedRightNow(void)
+{
+	return (IsBuyingAllowedInTheCurrentGameMode() && isBuyingAllowedRightNow);
+}
+
+
+void idGameLocal::sellOres() {
+	idPlayer* player = GetLocalPlayer();
+	idInventory& invent = player->inventory;
+
+	invent.money += invent.copperCount * 4;
+	invent.money += invent.ironCount * 15;
+	invent.money += invent.goldCount * 45;
+	invent.money += invent.jadeCount * 115;
+	invent.money += invent.sapphireCount * 320;
+	invent.money += invent.rubyCount * 580;
+	invent.money += invent.diamondCount * 1250;
+	invent.money += invent.uraniumCount * 5850;
+	invent.money += invent.darkmatterCount * 25000;
+
+	invent.copperCount = 0;
+	invent.ironCount = 0;
+	invent.goldCount = 0;
+	invent.jadeCount = 0;
+	invent.sapphireCount = 0;
+	invent.rubyCount = 0;
+	invent.diamondCount = 0;
+	invent.uraniumCount = 0;
+	invent.darkmatterCount = 0; 
+
+	player->hud->SetStateInt("money", invent.money);
+	player->UpdateBuyMenuStatus();
+}
+
+void idGameLocal::buyShotgun() {
+	idPlayer* player = GetLocalPlayer();
+	idInventory& invent = player->inventory;
+
+	if (invent.money >= 2500)
+	{
+		GiveStuffToPlayer(player, "weapon_shotgun", "");
+		invent.money -= 2500;
+		player->hud->SetStateInt("money", invent.money);
+		player->hud->StateChanged(gameLocal.time);
+	}
+}
+
+void idGameLocal::buyHyper() {
+	idPlayer* player = GetLocalPlayer();
+	idInventory& invent = player->inventory;
+
+	if (invent.money >= 15000)
+	{
+		GiveStuffToPlayer(player, "weapon_hyperblaster", "");
+		invent.money -= 15000;
+		player->hud->SetStateInt("money", invent.money);
+		player->hud->StateChanged(gameLocal.time);
+	}
+}
+
+void idGameLocal::buyRocket() {
+	idPlayer* player = GetLocalPlayer();
+	idInventory& invent = player->inventory;
+
+	if (invent.money >= 90000)
+	{
+		GiveStuffToPlayer(player, "weapon_rocketlauncher", "");
+		invent.money -= 90000;
+		player->hud->SetStateInt("money", invent.money);
+		player->hud->StateChanged(gameLocal.time);
+	}
+}
+
+void idGameLocal::buyRail() {
+	idPlayer* player = GetLocalPlayer();
+	idInventory& invent = player->inventory;
+
+	if (invent.money >= 750000)
+	{
+		GiveStuffToPlayer(player, "weapon_railgun", "");
+		invent.money -= 750000;
+		player->hud->SetStateInt("money", invent.money);
+		player->hud->StateChanged(gameLocal.time);
+	}
+}

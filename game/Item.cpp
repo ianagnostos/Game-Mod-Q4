@@ -591,6 +591,35 @@ bool idItem::GiveToPlayer( idPlayer *player ) {
 	if ( spawnArgs.GetBool( "inv_carry" ) ) {
 		return player->GiveInventoryItem( &spawnArgs );
 	} 
+
+	//yianni
+	const char* ore = spawnArgs.GetString("oreType");
+	
+	gameLocal.Printf("\n This is a: %s", ore);
+
+	if (!idStr::Cmp(ore, "copper"))
+	{
+		player->inventory.copperCount++;
+		gameLocal.Printf("\n %i \n", player->inventory.copperCount);
+	}
+	else if (!idStr::Cmp(ore, "iron"))
+		player->inventory.ironCount++;
+	else if (!idStr::Cmp(ore, "gold"))
+		player->inventory.goldCount++;
+	else if (!idStr::Cmp(ore, "jade"))
+		player->inventory.jadeCount++;
+	else if (!idStr::Cmp(ore, "sapphire"))
+		player->inventory.sapphireCount++;
+	else if (!idStr::Cmp(ore, "ruby"))
+		player->inventory.rubyCount++;
+	else if (!idStr::Cmp(ore, "diamond"))
+		player->inventory.diamondCount++;
+	else if (!idStr::Cmp(ore, "uranium"))
+		player->inventory.uraniumCount++;
+	else if (!idStr::Cmp(ore, "darkmatter"))
+		player->inventory.darkmatterCount++;
+
+
 	
 	// Handle the special ammo pickup that gives ammo for the weapon the player currently has
 	if ( spawnArgs.GetBool( "item_currentWeaponAmmo" ) ) {

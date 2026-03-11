@@ -2924,9 +2924,29 @@ void Cmd_AddIcon_f( const idCmdArgs& args ) {
 // squirrel: Mode-agnostic buymenus
 void Cmd_ToggleBuyMenu_f( const idCmdArgs& args ) {
 	idPlayer* player = gameLocal.GetLocalPlayer();
-	if ( player && player->CanBuy() )
+	if ( player)
 	{
+		gameLocal.Printf("\n Its calling just not working\n");
 		gameLocal.mpGame.OpenLocalBuyMenu();
+	}
+}
+
+void Cmd_OpenBuyMenu_f(const idCmdArgs& args) {
+	idPlayer* player = gameLocal.GetLocalPlayer();
+	if (player)
+	{
+		gameLocal.Printf("\n Its calling just not working\n");
+		player->ToggleBuyMenu();
+	}
+}
+
+void Cmd_sellOres_f(const idCmdArgs& args) {
+	idPlayer* player = gameLocal.GetLocalPlayer();
+	if (player)
+	{
+		gameLocal.Printf("\n Selling Ores:\n");
+		gameLocal.sellOres();
+		gameLocal.Printf("\n Money: %i \n", player->inventory.money);
 	}
 }
 
@@ -3231,6 +3251,8 @@ void idGameLocal::InitConsoleCommands( void ) {
 // squirrel: Mode-agnostic buymenus
 	cmdSystem->AddCommand( "buyMenu",				Cmd_ToggleBuyMenu_f,		CMD_FL_GAME,				"Toggle buy menu (if in a buy zone and the game type supports it)" );
 	cmdSystem->AddCommand( "buy",					Cmd_BuyItem_f,				CMD_FL_GAME,				"Buy an item (if in a buy zone and the game type supports it)" );
+	cmdSystem->AddCommand("openBuyMenu", Cmd_OpenBuyMenu_f, CMD_FL_GAME, "Open Buy Menu");
+	cmdSystem->AddCommand("sellOres", Cmd_sellOres_f, CMD_FL_GAME, "Open Buy Menu");
 // RITUAL END
 
 }
